@@ -1,0 +1,2366 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Sparkles, Heart, Compass, MapPin, Calendar, Users, Award, BookOpen,
+  Video, FileText, Image as ImageIcon, Plus, Edit3, Trash2, CheckCircle2,
+  XCircle, Clock, Search, ExternalLink, Download, Play, ChevronRight,
+  Menu, X, Upload, Share2, Layers, Tag, Eye, ArrowUpRight, Check, RefreshCw
+} from 'lucide-react';
+
+
+// Default initial dataset
+const INITIAL_DATA = {
+  hero: {
+    groupName: "KKN 224 JAYANTARA",
+    tagline: "Membumikan Ekotheologi Berbasis Rahmatan Lil ‘Alamin",
+    location: "Desa Mekarjaya • Sukaluyu • Cianjur • 2026",
+    bannerImage: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=80",
+    description: "35 hari pengabdian yang tidak hanya kami jalani, melainkan kami ukir sebagai jejak peradaban ramah lingkungan dan inspirasi dakwah ekologis di Desa Mekarjaya."
+  },
+  stats: [
+    { label: "Hari Pengabdian", value: "35", unit: "Hari", icon: "Calendar" },
+    { label: "Siklus SISDAMAS", value: "4", unit: "Siklus", icon: "Layers" },
+    { label: "Anggota Tim", value: "14", unit: "Mahasiswa", icon: "Users" },
+    { label: "Cerita & Jejak", value: "∞", unit: "Kenangan", icon: "Heart" }
+  ],
+  members: [
+    {
+      id: "m1",
+      name: "Faiz Ahmad",
+      role: "Ketua Kelompok",
+      division: "Inti & Koor Lapangan",
+      photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
+      bio: "Fasilitator utama dan penggerak sinergi ekotheologi antar lembaga desa Mekarjaya.",
+      quote: "Pengabdian bukan tentang meninggalkan tempat, tapi menanam benih harapan."
+    },
+    {
+      id: "m2",
+      name: "Fasya Nurul",
+      role: "Sekretaris",
+      division: "Administrasi & Legal",
+      photo: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80",
+      bio: "Penanggung jawab kerapian berkas berita acara, logbook, dan komunikasi program.",
+      quote: "Detail kecil hari ini adalah sejarah besar bagi laporan kita esok."
+    },
+    {
+      id: "m3",
+      name: "Tera Amelia",
+      role: "Bendahara",
+      division: "Keuangan & Logistik",
+      photo: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=400&q=80",
+      bio: "Pengelola anggaran proker lingkungan, wakaf, dan operasional tim 224.",
+      quote: "Setiap rupiah adalah amanah pemberdayaan masyarakat."
+    },
+    {
+      id: "m4",
+      name: "Rizky Ramadhan",
+      role: "Divisi Lingkungan",
+      division: "Edukasi & Eco Project",
+      photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
+      bio: "Inisiator workshop Rocket Stove dan pembuatan Eco-Enzyme limbah dapur.",
+      quote: "Bumi adalah sajadah kita, jagalah keberrsihannya."
+    }
+  ],
+  cycles: [
+    {
+      id: "c1",
+      title: "SIKLUS I: Observasi & Pengenalan",
+      dateRange: "20 - 26 Juli 2026",
+      badge: "Tahap 1",
+      image: "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80",
+      description: "Sosialisasi awal, penyesuaian diri dengan warga Desa Mekarjaya, serta wawancara tokoh masyarakat dan perangkat RT/RW untuk menyerap kondisi lingkungan awal.",
+      outputs: ["Peta awal kondisi fisik desa", "Data profil 5 kedusunan", "Kesepakatan jadwal rembuk"]
+    },
+    {
+      id: "c2",
+      title: "SIKLUS II: Pemetaan & Rembuk Warga",
+      dateRange: "27 Juli - 02 Agustus 2026",
+      badge: "Tahap 2",
+      image: "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=800&q=80",
+      description: "Diskusi terarah (FGD) bersama warga lokal. Memetakan potensi pertanian, permasalahan limbah organik, serta tantangan pendidikan remaja.",
+      outputs: ["Matriks prioritas masalah", "Dokumen Rencana Aksi KKN", "Komitmen kader lingkungan desa"]
+    },
+    {
+      id: "c3",
+      title: "SIKLUS III: Pelaksanaan Program Kerja",
+      dateRange: "03 - 18 Agustus 2026",
+      badge: "Tahap 3",
+      image: "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=800&q=80",
+      description: "Eksekusi seluruh program prioritas: workshop Rocket Stove hemat energi, pelatihan Eco-Print kain lokal, pendampingan legalitas UMKM (NPWP/NIB), dan pengajaran Madrasah.",
+      outputs: ["10 Unit Rocket Stove terpasang", "20 Sertifikat NIB UMKM", "Taman Baca & Wakaf Iqra"]
+    },
+    {
+      id: "c4",
+      title: "SIKLUS IV: Evaluasi & Refleksi Keberlanjutan",
+      dateRange: "19 - 24 Agustus 2026",
+      badge: "Tahap 4",
+      image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80",
+      description: "Pameran hasil karya KKN, penyerahan modul panduan keberlanjutan program kepada Karang Taruna, serta acara perpisahan penuh haru bersama warga Sukaluyu.",
+      outputs: ["Laporan Akhir KKN", "Video Dokumenter Publik", "Draft Prosiding Jurnal"]
+    }
+  ],
+  prokers: [
+    {
+      id: "p1",
+      name: "Tungku Hemat Energi (Rocket Stove)",
+      category: "🌱 Lingkungan",
+      target: "Warga Dusun 02 & Peternak",
+      date: "05 Agustus 2026",
+      image: "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=600&q=80",
+      description: "Inovasi kompor daur ulang berbahan dasar galon/kaleng bekas yang mampu menekan penggunaan kayu bakar hingga 60%.",
+      output: "Terbagikannya 10 prototype kompor dan demo masak ramah lingkungan."
+    },
+    {
+      id: "p2",
+      name: "Eco-Enzyme & Zero Waste Household",
+      category: "💡 Pemberdayaan",
+      target: "Ibu-Ibu PKK Desa Mekarjaya",
+      date: "08 Agustus 2026",
+      image: "https://images.unsplash.com/photo-1516253593875-bd7ba052fbc5?auto=format&fit=crop&w=600&q=80",
+      description: "Pelatihan pengolahan sampah buah dan sayuran dapur menjadi pembersih serbaguna dan pupuk cair alami.",
+      output: "50 Liter kompos cairan fermentasi siap pakai."
+    },
+    {
+      id: "p3",
+      name: "Pelatihan Batik Eco-Print Daun Alami",
+      category: "💡 Pemberdayaan",
+      target: "Remaja Karang Taruna",
+      date: "10 Agustus 2026",
+      image: "https://images.unsplash.com/photo-1606744837616-56c9a5c6a6eb?auto=format&fit=crop&w=600&q=80",
+      description: "Memanfatkan keanekaragaman bentuk daun lokal Cianjur untuk pewarnaan dan motif bahan kain totebag bernilai jual.",
+      output: "35 Pcs Totebag Eco-print karya pemuda desa."
+    },
+    {
+      id: "p4",
+      name: "Edukasi Bullying & Safe Cyber Space",
+      category: "📚 Pendidikan",
+      target: "Siswa SD & SMP Mekarjaya",
+      date: "12 Agustus 2026",
+      image: "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=600&q=80",
+      description: "Sosialisasi kesadaran anti perundungan dan batasan sehat bermain gadget bagi generasi muda.",
+      output: "Deklarasi Sekolah Ramah Anak & Poster Edukasi."
+    },
+    {
+      id: "p5",
+      name: "Pendampingan Legalitas NPWP & NIB UMKM",
+      category: "👥 Sosial",
+      target: "Pelaku UMKM Keripik & Olahan",
+      date: "14 Agustus 2026",
+      image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=600&q=80",
+      description: "Layanan jemput bola pendaftaran Nomor Induk Berusaha secara online gratis untuk menaikkan kelas UMKM lokal.",
+      output: "Terbitnya 22 Dokumen NIB Resmi via OSS."
+    },
+    {
+      id: "p6",
+      name: "Wakaf Al-Qur'an & Mengajar TPQ",
+      category: "🕌 Keagamaan",
+      target: "Santri TPQ Al-Hidayah",
+      date: "Setiap Hari",
+      image: "https://images.unsplash.com/photo-1585036156171-384164a8c675?auto=format&fit=crop&w=600&q=80",
+      description: "Penyaluran mushaf Al-Qur'an baru dan pendampingan tajwid harian untuk meningkatkan literasi kitab suci.",
+      output: "Penyaluran 40 Al-Qur'an dan 30 Iqra."
+    }
+  ],
+  weeks: [
+    {
+      week: "WEEK 01",
+      title: "Adaptasi, Sowan & Pemetaan Lokasi",
+      date: "20 - 26 Juli 2026",
+      summary: "Minggu pertama diisi dengan silaturahmi ke Kepala Desa, Tokoh Agama, serta penyesuaian tempat tinggal posko Jayantara.",
+      images: [
+        "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=500&q=80",
+        "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=500&q=80"
+      ]
+    },
+    {
+      week: "WEEK 02",
+      title: "Rembuk Warga & Penyusunan Program",
+      date: "27 Juli - 02 Agustus 2026",
+      summary: "Mengadakan musyawarah terbuka bersama perangkat RT/RW untuk menyelaraskan ide ekotheologi dengan kebutuhan nyata warga.",
+      images: [
+        "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=500&q=80",
+        "https://images.unsplash.com/photo-1516253593875-bd7ba052fbc5?auto=format&fit=crop&w=500&q=80"
+      ]
+    },
+    {
+      week: "WEEK 03",
+      title: "Eksekusi Program Lingkungan & UMKM",
+      date: "03 - 09 Agustus 2026",
+      summary: "Puncak eksekusi workshop Rocket Stove, pembuatan pupuk Eco-Enzyme, dan pendaftaran NIB massal.",
+      images: [
+        "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=500&q=80",
+        "https://images.unsplash.com/photo-1606744837616-56c9a5c6a6eb?auto=format&fit=crop&w=500&q=80"
+      ]
+    },
+    {
+      week: "WEEK 04",
+      title: "Pendidikan, Keagamaan & Eco-Print",
+      date: "10 - 16 Agustus 2026",
+      summary: "Pengajaran seru di sekolah dasar, workshop batik ecoprint bersama pemuda, serta penyerahan wakaf Al-Qur'an.",
+      images: [
+        "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=500&q=80",
+        "https://images.unsplash.com/photo-1585036156171-384164a8c675?auto=format&fit=crop&w=500&q=80"
+      ]
+    },
+    {
+      week: "WEEK 05",
+      title: "Pameran Karya, Evaluasi & Penarikan",
+      date: "17 - 24 Agustus 2026",
+      summary: "Upacara kemerdekaan, pameran produk hasil KKN Mekarjaya, ramah tamah malam keakraban, dan penutupan resmi.",
+      images: [
+        "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=500&q=80"
+      ]
+    }
+  ],
+  docs: [
+    {
+      id: "doc1",
+      title: "Berita Acara Rembuk Warga & Penetapan Prioritas SISDAMAS",
+      date: "29 Juli 2026",
+      category: "Berita Acara",
+      url: "https://example.com/berita-acara-1.pdf",
+      description: "Dokumen resmi persetujuan tokoh masyarakat Desa Mekarjaya terhadap 6 program utama Jayantara."
+    },
+    {
+      id: "doc2",
+      title: "Modul Panduan Pembuatan Rocket Stove Hemat Energi",
+      date: "06 Agustus 2026",
+      category: "Modul / Panduan",
+      url: "https://example.com/modul-rocket-stove.pdf",
+      description: "SOP teknis pembuatan kompor daur ulang kaleng untuk konsumsi rumah tangga pedesaan."
+    },
+    {
+      id: "doc3",
+      title: "Matriks Laporan Evaluasi Keberlanjutan Ekotheologi",
+      date: "21 Agustus 2026",
+      category: "Laporan Akhir",
+      url: "https://example.com/laporan-akhir-kkn224.pdf",
+      description: "Hasil kuesioner dampak lingkungan dan partisipasi sosial masyarakat pasca-KKN."
+    }
+  ],
+  videos: [
+    {
+      id: "v1",
+      title: "Profil KKN 224 JAYANTARA - Desa Mekarjaya 2026",
+      category: "Video Profil",
+      youtubeUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+      thumbnail: "https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&fit=crop&w=800&q=80",
+      description: "Video pengenalan anggota, gambaran lokasi Mekarjaya, dan visi ekotheologi kelompok 224."
+    },
+    {
+      id: "v2",
+      title: "Dokumenter Siklus III: Aksi Hijau & Eco-Enzyme",
+      category: "Video Siklus",
+      youtubeUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ",
+      thumbnail: "https://images.unsplash.com/photo-1516253593875-bd7ba052fbc5?auto=format&fit=crop&w=800&q=80",
+      description: "Sorotan keseruan warga saat praktik langsung mengolah sisa organik dapur."
+    }
+  ],
+  articles: [
+    {
+      id: "art1",
+      title: "Implementasi Ekotheologi Rahmatan Lil 'Alamin dalam Pengelolaan Sampah Pedesaan",
+      author: "Faiz Ahmad, Fasya Nurul, dkk.",
+      category: "Prosiding Jurnal",
+      date: "15 Agustus 2026",
+      url: "https://journal.example.ac.id/ekotheologi-mekarjaya",
+      abstract: "Artikel ilmiah mengenai integrasi nilai keagamaan ramah lingkungan dalam mendorong kemandirian pengolahan limbah di Desa Mekarjaya Sukaluyu.",
+      cover: "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+      id: "art2",
+      title: "Liputan Berita Desa: Mahasiswa KKN 224 UIN Gelar Pelatihan Legalitas UMKM Gratis",
+      author: "Redaksi Portal Cianjur",
+      category: "Berita Media",
+      date: "12 Agustus 2026",
+      url: "https://beritacianjur.example.com/kkn-224-jayantara-nib",
+      abstract: "Publikasi media daring lokal mengulas kemudahan penerbitan NIB bagi 22 pengusaha keripik pedesaan.",
+      cover: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=600&q=80"
+    }
+  ],
+  logbook: [
+    {
+      id: "l1",
+      date: "2026-07-20",
+      dayName: "Senin",
+      activity: "Penerimaan Resmi di Kecamatan Sukaluyu & Pelepasan Posko",
+      location: "Kantor Kecamatan Sukaluyu",
+      description: "Sambut hangat dari pihak kecamatan dilanjutkan perjalanan menuju Posko KKN 224 di Dusun 01 Desa Mekarjaya.",
+      photo: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=400&q=80"
+    },
+    {
+      id: "l2",
+      date: "2026-07-28",
+      dayName: "Selasa",
+      activity: "Rembuk Warga Pemetaan Potensi Lingkungan Desa",
+      location: "Balai Desa Mekarjaya",
+      description: "Diskusi bersama Tokoh Karang Taruna & Ibu PKK menentukan titik garapan program Eco-Enzyme.",
+      photo: "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=400&q=80"
+    },
+    {
+      id: "l3",
+      date: "2026-08-05",
+      dayName: "Rabu",
+      activity: "Workshop Pembuatan Rocket Stove Bersama Peternak",
+      location: "Dusun 02 Mekarjaya",
+      description: "Uji coba kompor hemat energi berbahan kaleng sisa dan ranting kering bersama kelompok tani.",
+      photo: "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=400&q=80"
+    }
+  ],
+  attendance: [
+    { id: "a1", name: "Faiz Ahmad", hadir: 35, izin: 0, sakit: 0, alpa: 0 },
+    { id: "a2", name: "Fasya Nurul", hadir: 34, izin: 1, sakit: 0, alpa: 0 },
+    { id: "a3", name: "Tera Amelia", hadir: 35, izin: 0, sakit: 0, alpa: 0 },
+    { id: "a4", name: "Rizky Ramadhan", hadir: 33, izin: 1, sakit: 1, alpa: 0 },
+    { id: "a5", name: "Siti Rahma", hadir: 35, izin: 0, sakit: 0, alpa: 0 },
+    { id: "a6", name: "Bagus Tri", hadir: 34, izin: 0, sakit: 1, alpa: 0 }
+  ],
+  gallery: [
+    {
+      id: "g1",
+      title: "Malam Keakraban Bersama Pemuda Desa",
+      category: "People",
+      imageUrl: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80",
+      caption: "Senda gurau dan ngopi hangat selepas rapat koordinasi mingguan."
+    },
+    {
+      id: "g2",
+      title: "Praktik Eco-Print Kain Totebag",
+      category: "Programs",
+      imageUrl: "https://images.unsplash.com/photo-1606744837616-56c9a5c6a6eb?auto=format&fit=crop&w=800&q=80",
+      caption: "Mengukir keindahan urat daun pada media totebag kain katun."
+    },
+    {
+      id: "g3",
+      title: "Gotong Royong Bersih Pematang Sawah",
+      category: "Environment",
+      imageUrl: "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80",
+      caption: "Aksi nyata menjaga kesucian alam sesuai prinsip Ekotheologi."
+    },
+    {
+      id: "g4",
+      title: "Keceriaan Belajar Anak-Anak TPQ",
+      category: "Education",
+      imageUrl: "https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=800&q=80",
+      caption: "Anak-anak antusias menyimak dongeng kebaikan lingkungan."
+    },
+    {
+      id: "g5",
+      title: "Behind The Scene Masak Besar Posko 224",
+      category: "Behind The Scenes",
+      imageUrl: "https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=800&q=80",
+      caption: "Dapur posko yang tak pernah sepi dari canda tawa anggota tim."
+    }
+  ]
+};
+
+
+export default function App() {
+  // Load initial data from localStorage or default
+  const [data, setData] = useState(() => {
+    try {
+      const saved = localStorage.getItem('kkn224_jayantara_db');
+      return saved ? JSON.parse(saved) : INITIAL_DATA;
+    } catch (e) {
+      console.error("Failed to parse stored data", e);
+      return INITIAL_DATA;
+    }
+  });
+
+  // Save to localStorage whenever data changes
+  useEffect(() => {
+    try {
+      localStorage.setItem('kkn224_jayantara_db', JSON.stringify(data));
+    } catch (e) {
+      console.error("Failed to save data to localStorage", e);
+    }
+  }, [data]);
+
+  // Global Edit Mode Switch (allows visitors to edit any card / component)
+  const [editMode, setEditMode] = useState(false);
+  const [activeTab, setActiveTab] = useState('beranda');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Active Modals State
+  const [modalType, setModalType] = useState(null); // 'hero', 'member', 'cycle', 'proker', 'article', 'video', 'logbook', 'attendance', 'gallery', 'doc'
+  const [editingItem, setEditingItem] = useState(null);
+
+  // Filter States
+  const [galleryFilter, setGalleryFilter] = useState('All');
+  const [prokerFilter, setProkerFilter] = useState('All');
+  const [logbookSearch, setLogbookSearch] = useState('');
+  const [lightboxMedia, setLightboxMedia] = useState(null);
+
+  // Reset Data Handler
+  const handleResetData = () => {
+    if (window.confirm("Apakah Anda yakin ingin mengembalikan seluruh data ke standar awal?")) {
+      setData(INITIAL_DATA);
+      localStorage.removeItem('kkn224_jayantara_db');
+    }
+  };
+
+
+  const handleSaveItem = (category, itemData) => {
+    setData(prev => {
+      const updated = { ...prev };
+      if (category === 'hero') {
+        updated.hero = itemData;
+      } else {
+        const list = updated[category] || [];
+        const existingIndex = list.findIndex(i => i.id === itemData.id);
+        if (existingIndex >= 0) {
+          list[existingIndex] = itemData;
+        } else {
+          list.unshift({ ...itemData, id: itemData.id || `item_${Date.now()}` });
+        }
+        updated[category] = [...list];
+      }
+      return updated;
+    });
+    setModalType(null);
+    setEditingItem(null);
+  };
+
+  const handleDeleteItem = (category, id) => {
+    if (window.confirm("Yakin ingin menghapus item ini?")) {
+      setData(prev => ({
+        ...prev,
+        [category]: prev[category].filter(i => i.id !== id)
+      }));
+    }
+  };
+
+
+  const navItems = [
+    { id: 'beranda', label: 'Beranda' },
+    { id: 'tentang', label: 'Tentang' },
+    { id: 'anggota', label: 'Anggota' },
+    { id: 'siklus', label: 'Siklus SISDAMAS' },
+    { id: 'proker', label: 'Program Kerja' },
+    { id: 'mingguan', label: 'Mingguan' },
+    { id: 'berita-acara', label: 'Berita Acara' },
+    { id: 'video', label: 'Video' },
+    { id: 'artikel', label: 'Artikel & Link' },
+    { id: 'logbook', label: 'Logbook' },
+    { id: 'absensi', label: 'Absensi' },
+    { id: 'galeri', label: 'Galeri Foto' },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#FFF9F2] text-[#315C45] font-sans antialiased selection:bg-[#BFE8C1] selection:text-[#315C45]">
+      
+      {/* Dynamic Top Live Editor Banner */}
+      <header className="bg-gradient-to-r from-[#315C45] via-[#417459] to-[#315C45] text-white text-xs md:text-sm py-2 px-4 shadow-sm sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+          <div className="flex items-center gap-2">
+            <span className="bg-[#BFE8C1] text-[#315C45] px-2 py-0.5 rounded-full font-bold text-[10px] uppercase tracking-wider">
+              Digital Archive
+            </span>
+            <span className="hidden sm:inline opacity-90">
+              Setiap pengunjung bebas mengedit / mengunggah dokumentasi & berita baru!
+            </span>
+          </div>
+          
+          <div className="flex items-center gap-3 ml-auto">
+            <button
+              onClick={() => setEditMode(!editMode)}
+              className={`flex items-center gap-1.5 px-3 py-1 rounded-full font-medium text-xs transition-all shadow-sm ${
+                editMode 
+                  ? 'bg-[#F8C8D8] text-[#315C45] ring-2 ring-white font-bold animate-pulse' 
+                  : 'bg-white/10 hover:bg-white/20 text-white'
+              }`}
+            >
+              <Edit3 size={14} />
+              {editMode ? 'Mode Edit AKTIF (Klik Komponen)' : 'Aktifkan Mode Edit / Upload'}
+            </button>
+            <button
+              onClick={handleResetData}
+              title="Reset data ke default"
+              className="p-1 hover:bg-white/10 rounded-full transition-colors text-white/80 hover:text-white"
+            >
+              <RefreshCw size={14} />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Navbar */}
+      <nav className="bg-[#FFF9F2]/90 backdrop-blur-md border-b border-[#BFE8C1]/40 sticky top-[37px] z-40 transition-all">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            
+            {/* Brand Logo */}
+            <div 
+              onClick={() => setActiveTab('beranda')}
+              className="cursor-pointer flex items-center gap-3 group"
+            >
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#BFE8C1] via-[#DFF3DC] to-[#F8C8D8] flex items-center justify-center font-extrabold text-[#315C45] shadow-sm group-hover:scale-105 transition-transform">
+                224
+              </div>
+              <div>
+                <h1 className="font-bold text-lg tracking-tight text-[#315C45] group-hover:text-[#417459] transition-colors leading-none">
+                  KKN 224 JAYANTARA
+                </h1>
+                <p className="text-[11px] text-[#315C45]/70 font-medium">Desa Mekarjaya Cianjur</p>
+              </div>
+            </div>
+
+            {/* Desktop Navigation Links */}
+            <div className="hidden xl:flex items-center space-x-1">
+              {navItems.map(item => (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                    activeTab === item.id
+                      ? 'bg-[#315C45] text-white shadow-sm'
+                      : 'text-[#315C45]/80 hover:bg-[#DFF3DC] hover:text-[#315C45]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Mobile Navigation Toggle */}
+            <div className="xl:hidden flex items-center">
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="p-2 rounded-xl bg-[#DFF3DC] text-[#315C45] hover:bg-[#BFE8C1] transition-colors"
+              >
+                {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile Dropdown Menu */}
+        {mobileMenuOpen && (
+          <div className="xl:hidden bg-[#FFF9F2] border-b border-[#BFE8C1] px-4 pt-2 pb-4 space-y-1 shadow-lg max-h-[75vh] overflow-y-auto">
+            {navItems.map(item => (
+              <button
+                key={item.id}
+                onClick={() => {
+                  setActiveTab(item.id);
+                  setMobileMenuOpen(false);
+                }}
+                className={`w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                  activeTab === item.id
+                    ? 'bg-[#315C45] text-white font-semibold'
+                    : 'text-[#315C45] hover:bg-[#DFF3DC]'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </nav>
+
+      {/* Main Interactive Body Content */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        {/* ==================== 1. HERO SECTION & QUICK OVERVIEW ==================== */}
+        {activeTab === 'beranda' && (
+          <div className="space-y-16">
+            
+            {/* HERO CARD */}
+            <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#DFF3DC] via-[#FFF9F2] to-[#FFD9C7] p-6 sm:p-10 md:p-14 border border-[#BFE8C1]/60 shadow-xl">
+              
+              {/* Organic Decorative Shapes */}
+              <div className="absolute -top-10 -right-10 w-48 h-48 bg-[#F8C8D8]/40 rounded-full blur-2xl pointer-events-none" />
+              <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-[#BFE8C1]/40 rounded-full blur-3xl pointer-events-none" />
+
+              {editMode && (
+                <button
+                  onClick={() => {
+                    setEditingItem(data.hero);
+                    setModalType('hero');
+                  }}
+                  className="absolute top-4 right-4 z-20 bg-[#315C45] text-white px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2 shadow-lg hover:bg-[#417459] transition-all"
+                >
+                  <Edit3 size={14} /> Edit Teks & Foto Beranda
+                </button>
+              )}
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
+                
+                {/* Text Content */}
+                <div className="lg:col-span-7 space-y-6">
+                  <div className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm border border-[#BFE8C1] px-4 py-1.5 rounded-full text-xs font-bold text-[#315C45] shadow-xs">
+                    <MapPin size={14} className="text-[#315C45]" />
+                    {data.hero.location}
+                  </div>
+
+                  <div className="space-y-3">
+                    <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#315C45] tracking-tight leading-tight">
+                      {data.hero.groupName}
+                    </h1>
+                    <p className="text-xl sm:text-2xl font-semibold text-[#417459] italic">
+                      “{data.hero.tagline}”
+                    </p>
+                  </div>
+
+                  <p className="text-base sm:text-lg text-[#315C45]/80 max-w-2xl leading-relaxed">
+                    {data.hero.description}
+                  </p>
+
+                  <div className="flex flex-wrap gap-4 pt-2">
+                    <button
+                      onClick={() => setActiveTab('siklus')}
+                      className="bg-[#315C45] text-white px-6 py-3.5 rounded-2xl font-bold text-sm hover:bg-[#254735] hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2"
+                    >
+                      Jelajahi Perjalanan Kami <ChevronRight size={18} />
+                    </button>
+                    <button
+                      onClick={() => setActiveTab('galeri')}
+                      className="bg-white/80 text-[#315C45] border border-[#BFE8C1] px-6 py-3.5 rounded-2xl font-bold text-sm hover:bg-white hover:shadow-md transition-all flex items-center gap-2"
+                    >
+                      <ImageIcon size={18} /> Lihat Dokumentasi
+                    </button>
+                  </div>
+                </div>
+
+                {/* Hero Polaroid/Blob Image */}
+                <div className="lg:col-span-5">
+                  <div className="relative mx-auto max-w-md lg:max-w-none">
+                    <div className="bg-white p-4 rounded-3xl shadow-2xl rotate-2 hover:rotate-0 transition-transform duration-500 border border-[#BFE8C1]/50">
+                      <div className="overflow-hidden rounded-2xl aspect-4/3 relative group">
+                        <img
+                          src={data.hero.bannerImage}
+                          alt="Foto Utama KKN 224"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4 text-white text-xs font-medium">
+                          Posko KKN 224 Jayantara • Desa Mekarjaya
+                        </div>
+                      </div>
+                      <div className="pt-3 text-center">
+                        <span className="font-serif italic text-sm text-[#315C45]/80 font-bold">
+                          “35 Hari, 4 Siklus, 1 Perjalanan Mulia”
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            {/* */}
+            
+            {/* STATS OVERVIEW SECTION */}
+            <div className="space-y-6">
+              <div className="text-center max-w-xl mx-auto">
+                <span className="text-xs font-bold tracking-widest text-[#417459] uppercase bg-[#DFF3DC] px-3 py-1 rounded-full">
+                  Quick Overview
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#315C45] mt-2">
+                  35 Hari. 4 Siklus. 1 Perjalanan.
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+                {data.stats.map((st, idx) => (
+                  <div
+                    key={idx}
+                    className="bg-white p-6 rounded-3xl border border-[#BFE8C1]/60 shadow-sm hover:shadow-md transition-all text-center space-y-2 relative overflow-hidden group"
+                  >
+                    <div className="w-12 h-12 mx-auto rounded-2xl bg-[#DFF3DC] text-[#315C45] flex items-center justify-center font-bold group-hover:bg-[#315C45] group-hover:text-white transition-colors">
+                      {st.unit === 'Hari' && <Calendar size={22} />}
+                      {st.unit === 'Siklus' && <Layers size={22} />}
+                      {st.unit === 'Mahasiswa' && <Users size={22} />}
+                      {st.unit === 'Kenangan' && <Heart size={22} />}
+                    </div>
+                    <div className="text-3xl sm:text-4xl font-extrabold text-[#315C45]">
+                      {st.value}
+                    </div>
+                    <div className="text-xs sm:text-sm font-semibold text-[#315C45]/80">
+                      {st.label}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* QUICK PREVIEW TEASER GRID */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div
+                onClick={() => setActiveTab('anggota')}
+                className="bg-[#DFF3DC]/60 p-6 rounded-3xl border border-[#BFE8C1] hover:bg-[#DFF3DC] transition-all cursor-pointer group space-y-3"
+              >
+                <div className="flex justify-between items-center">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#315C45]">Meet The Team</span>
+                  <ArrowUpRight size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                </div>
+                <h3 className="text-xl font-bold text-[#315C45]">14 Mahasiswa Jayantara</h3>
+                <p className="text-xs text-[#315C45]/80">Profil lengkap, ketua, sekretaris, bendahara & seluruh divisi pengabdi.</p>
+              </div>
+
+              <div
+                onClick={() => setActiveTab('proker')}
+                className="bg-[#F8C8D8]/50 p-6 rounded-3xl border border-[#F8C8D8] hover:bg-[#F8C8D8]/80 transition-all cursor-pointer group space-y-3"
+              >
+                <div className="flex justify-between items-center">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#315C45]">Program Kerja</span>
+                  <ArrowUpRight size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                </div>
+                <h3 className="text-xl font-bold text-[#315C45]">Aksi Ekotheologi Real</h3>
+                <p className="text-xs text-[#315C45]/80">Rocket Stove, Eco-Enzyme, Eco Print, NIB UMKM & Wakaf Al-Qur'an.</p>
+              </div>
+
+              <div
+                onClick={() => setActiveTab('artikel')}
+                className="bg-[#FFD9C7]/50 p-6 rounded-3xl border border-[#FFD9C7] hover:bg-[#FFD9C7]/80 transition-all cursor-pointer group space-y-3"
+              >
+                <div className="flex justify-between items-center">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#315C45]">Publikasi Berita</span>
+                  <ArrowUpRight size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                </div>
+                <h3 className="text-xl font-bold text-[#315C45]">Artikel & Jurnal</h3>
+                <p className="text-xs text-[#315C45]/80">Kumpulan tautan berita acara, rilis media, & prosiding ilmiah KKN.</p>
+              </div>
+            </div>
+
+          </div>
+        )}
+
+        {/* ==================== 2. TENTANG KKN SECTION ==================== */}
+        {activeTab === 'tentang' && (
+          <div className="space-y-10">
+            <div className="text-center max-w-2xl mx-auto space-y-3">
+              <span className="text-xs font-bold tracking-widest text-[#417459] uppercase bg-[#DFF3DC] px-3 py-1 rounded-full">
+                Mengenal KKN 224
+              </span>
+              <h2 className="text-3xl font-extrabold text-[#315C45]">
+                Pengabdian Berkelanjutan Berbasis SISDAMAS
+              </h2>
+              <p className="text-sm text-[#315C45]/80">
+                Memadukan pilar keagamaan dengan pelestarian lingkungan hidup di jantung Kabupaten Cianjur.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+              {/* Concept Visual Cards */}
+              <div className="space-y-4">
+                <div className="bg-white p-6 rounded-3xl border border-[#BFE8C1]/60 shadow-sm space-y-2">
+                  <h3 className="text-lg font-bold text-[#315C45] flex items-center gap-2">
+                    <Compass size={20} className="text-[#417459]" /> Metode SISDAMAS
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#315C45]/80 leading-relaxed">
+                    Sistem Pemberdayaan Masyarakat (SISDAMAS) mengutamakan partisipasi aktif warga Desa Mekarjaya dari tahap refleksi kritis, pemetaan wilayah, penentuan program prioritas, hingga evaluasi mandiri.
+                  </p>
+                </div>
+
+                <div className="bg-white p-6 rounded-3xl border border-[#BFE8C1]/60 shadow-sm space-y-2">
+                  <h3 className="text-lg font-bold text-[#315C45] flex items-center gap-2">
+                    <Sparkles size={20} className="text-[#417459]" /> Tema Ekotheologi
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#315C45]/80 leading-relaxed">
+                    "Membumikan Ekotheologi Berbasis Rahmatan Lil 'Alamin" menegaskan bahwa menjaga kelestarian alam, mengelola sampah, dan memanfaatkan energi terbarukan adalah bentuk perwujudan ibadah dan kasih sayang bagi alam semesta.
+                  </p>
+                </div>
+
+                <div className="bg-[#DFF3DC] p-6 rounded-3xl border border-[#BFE8C1] space-y-2">
+                  <h3 className="text-lg font-bold text-[#315C45] flex items-center gap-2">
+                    <MapPin size={20} className="text-[#315C45]" /> Lokasi Sasaran
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#315C45]/90">
+                    Desa Mekarjaya, Kecamatan Sukaluyu, Kabupaten Cianjur, Jawa Barat. Terdiri dari kawasan agraris, pemukiman warga ramah, dan potensi UMKM olahan lokal.
+                  </p>
+                </div>
+              </div>
+
+              {/* Visual Map / Location Graphic */}
+              <div className="bg-white p-6 rounded-3xl border border-[#BFE8C1]/60 shadow-sm flex flex-col justify-between space-y-4">
+                <div>
+                  <h3 className="text-lg font-bold text-[#315C45] mb-2 flex items-center justify-between">
+                    <span>Peta Visual Desa Mekarjaya</span>
+                    <span className="text-xs bg-[#FFD9C7] text-[#315C45] px-2.5 py-1 rounded-full">Sukaluyu - Cianjur</span>
+                  </h3>
+                  <p className="text-xs text-[#315C45]/70 mb-4">
+                    Gambaran lokasi posko utama KKN 224 & wilayah sasaran pengabdian 5 Dusun.
+                  </p>
+                </div>
+
+                <div className="relative rounded-2xl overflow-hidden border border-[#BFE8C1] bg-[#FFF9F2] h-64 sm:h-72 flex items-center justify-center p-4">
+                  <div className="absolute inset-0 bg-[radial-gradient(#BFE8C1_1px,transparent_1px)] [background-size:16px_16px] opacity-40" />
+                  
+                  {/* Styled Mock Map Points */}
+                  <div className="relative z-10 w-full h-full flex flex-col justify-around items-center">
+                    <div className="bg-[#315C45] text-white text-xs px-3 py-1.5 rounded-full shadow-md flex items-center gap-1">
+                      <MapPin size={12} /> Posko Utama KKN 224 Jayantara
+                    </div>
+                    <div className="flex justify-between w-full px-8">
+                      <span className="bg-[#F8C8D8] text-[#315C45] text-[11px] px-2.5 py-1 rounded-lg font-bold shadow-xs">
+                        🌱 Workshop Rocket Stove
+                      </span>
+                      <span className="bg-[#BFE8C1] text-[#315C45] text-[11px] px-2.5 py-1 rounded-lg font-bold shadow-xs">
+                        🕌 TPQ Al-Hidayah
+                      </span>
+                    </div>
+                    <div className="bg-[#FFD9C7] text-[#315C45] text-[11px] px-3 py-1 rounded-full font-bold shadow-xs">
+                      🏢 Kantor Balai Desa Mekarjaya
+                    </div>
+                  </div>
+                </div>
+
+                <div className="text-xs text-center text-[#315C45]/70 italic">
+                  *Terhubung langsung dengan jaringan jalan utama Kecamatan Sukaluyu.
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 3. HALAMAN ANGGOTA (MEET THE TEAM) ==================== */}
+        {activeTab === 'anggota' && (
+          <div className="space-y-8">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[#BFE8C1]/60 pb-6">
+              <div>
+                <span className="text-xs font-bold tracking-widest text-[#417459] uppercase bg-[#DFF3DC] px-3 py-1 rounded-full">
+                  Meet The Team
+                </span>
+                <h2 className="text-3xl font-extrabold text-[#315C45] mt-2">
+                  Anggota KKN 224 Jayantara
+                </h2>
+                <p className="text-xs sm:text-sm text-[#315C45]/80">
+                  Semua pengunjung dapat mengubah data anggota atau menambah anggota baru.
+                </p>
+              </div>
+
+              <button
+                onClick={() => {
+                  setEditingItem({ name: '', role: '', division: '', photo: '', bio: '', quote: '' });
+                  setModalType('member');
+                }}
+                className="bg-[#315C45] text-white px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 hover:bg-[#417459] transition-all shadow-sm"
+              >
+                <Plus size={16} /> Tambah / Edit Anggota
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {data.members.map(member => (
+                <div
+                  key={member.id}
+                  className="bg-white rounded-3xl border border-[#BFE8C1]/60 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group relative"
+                >
+                  <div>
+                    {/* Photo Container */}
+                    <div className="relative aspect-square overflow-hidden bg-[#DFF3DC]">
+                      <img
+                        src={member.photo || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80"}
+                        alt={member.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute top-3 right-3 bg-[#FFF9F2]/90 backdrop-blur-sm px-2.5 py-1 rounded-full text-[10px] font-bold text-[#315C45] shadow-xs">
+                        {member.role}
+                      </div>
+
+                      {/* Edit Quick Action Button */}
+                      <div className="absolute top-3 left-3 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                        <button
+                          onClick={() => {
+                            setEditingItem(member);
+                            setModalType('member');
+                          }}
+                          className="bg-white text-[#315C45] p-1.5 rounded-full shadow-md hover:bg-[#BFE8C1]"
+                          title="Edit Anggota"
+                        >
+                          <Edit3 size={14} />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteItem('members', member.id)}
+                          className="bg-white text-red-600 p-1.5 rounded-full shadow-md hover:bg-red-100"
+                          title="Hapus Anggota"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Member Details */}
+                    <div className="p-5 space-y-2">
+                      <h3 className="font-extrabold text-lg text-[#315C45] leading-snug">
+                        {member.name}
+                      </h3>
+                      <p className="text-xs font-semibold text-[#417459] bg-[#DFF3DC] inline-block px-2.5 py-0.5 rounded-md">
+                        {member.division}
+                      </p>
+                      <p className="text-xs text-[#315C45]/80 line-clamp-3 pt-1">
+                        {member.bio}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Quote Footer */}
+                  <div className="p-5 pt-0">
+                    <div className="bg-[#FFF9F2] p-3 rounded-2xl border border-[#BFE8C1]/40 text-[11px] italic text-[#315C45]/80">
+                      “{member.quote}”
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 4. HALAMAN SIKLUS SISDAMAS ==================== */}
+        {activeTab === 'siklus' && (
+          <div className="space-y-10">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[#BFE8C1]/60 pb-6">
+              <div>
+                <span className="text-xs font-bold tracking-widest text-[#417459] uppercase bg-[#DFF3DC] px-3 py-1 rounded-full">
+                  Tahapan SISDAMAS
+                </span>
+                <h2 className="text-3xl font-extrabold text-[#315C45] mt-2">
+                  4 Siklus, Satu Perjalanan Pengabdian
+                </h2>
+                <p className="text-xs sm:text-sm text-[#315C45]/80">
+                  Setiap siklus menggambarkan proses tahapan refleksi, perencanaan, eksekusi, dan evaluasi KKN.
+                </p>
+              </div>
+
+              <button
+                onClick={() => {
+                  setEditingItem({ title: '', dateRange: '', badge: '', image: '', description: '', outputs: [] });
+                  setModalType('cycle');
+                }}
+                className="bg-[#315C45] text-white px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 hover:bg-[#417459] transition-all shadow-sm"
+              >
+                <Plus size={16} /> Tambah / Edit Siklus
+              </button>
+            </div>
+
+            <div className="space-y-8">
+              {data.cycles.map((cy, index) => (
+                <div
+                  key={cy.id}
+                  className="bg-white rounded-3xl border border-[#BFE8C1]/60 p-6 sm:p-8 shadow-sm hover:shadow-lg transition-all relative overflow-hidden group"
+                >
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    
+                    {/* Cycle Image */}
+                    <div className="lg:col-span-5 relative rounded-2xl overflow-hidden aspect-16/10 bg-[#DFF3DC]">
+                      <img
+                        src={cy.image}
+                        alt={cy.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute top-3 left-3 bg-[#315C45] text-white px-3 py-1 rounded-full text-xs font-bold shadow-xs">
+                        {cy.badge || `Siklus ${index + 1}`}
+                      </div>
+                    </div>
+
+                    {/* Cycle Description */}
+                    <div className="lg:col-span-7 space-y-4">
+                      <div className="flex justify-between items-start gap-2">
+                        <div>
+                          <span className="text-xs font-bold text-[#417459] flex items-center gap-1 mb-1">
+                            <Calendar size={13} /> {cy.dateRange}
+                          </span>
+                          <h3 className="text-2xl font-extrabold text-[#315C45]">
+                            {cy.title}
+                          </h3>
+                        </div>
+
+                        <div className="flex gap-1">
+                          <button
+                            onClick={() => {
+                              setEditingItem(cy);
+                              setModalType('cycle');
+                            }}
+                            className="bg-[#DFF3DC] text-[#315C45] p-2 rounded-xl hover:bg-[#BFE8C1] transition-colors"
+                            title="Edit Siklus"
+                          >
+                            <Edit3 size={16} />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteItem('cycles', cy.id)}
+                            className="bg-red-50 text-red-600 p-2 rounded-xl hover:bg-red-100 transition-colors"
+                            title="Hapus Siklus"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      </div>
+
+                      <p className="text-sm text-[#315C45]/85 leading-relaxed">
+                        {cy.description}
+                      </p>
+
+                      {/* Output Bullets */}
+                      {cy.outputs && cy.outputs.length > 0 && (
+                        <div className="bg-[#FFF9F2] p-4 rounded-2xl border border-[#BFE8C1]/50 space-y-2">
+                          <span className="text-xs font-bold text-[#315C45] uppercase tracking-wider block">
+                            Capaian & Hasil Output:
+                          </span>
+                          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#315C45]">
+                            {cy.outputs.map((op, i) => (
+                              <li key={i} className="flex items-center gap-2">
+                                <CheckCircle2 size={14} className="text-[#417459] shrink-0" />
+                                <span>{op}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 5. HALAMAN PROGRAM KERJA ==================== */}
+        {activeTab === 'proker' && (
+          <div className="space-y-8">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[#BFE8C1]/60 pb-6">
+              <div>
+                <span className="text-xs font-bold tracking-widest text-[#417459] uppercase bg-[#DFF3DC] px-3 py-1 rounded-full">
+                  Program Kerja Kami
+                </span>
+                <h2 className="text-3xl font-extrabold text-[#315C45] mt-2">
+                  Inovasi Ekotheologi & Pemberdayaan
+                </h2>
+                <p className="text-xs sm:text-sm text-[#315C45]/80">
+                  Semua program dirancang secara solutif sesuai potensi lokal Desa Mekarjaya.
+                </p>
+              </div>
+
+              <button
+                onClick={() => {
+                  setEditingItem({ name: '', category: '🌱 Lingkungan', target: '', date: '', image: '', description: '', output: '' });
+                  setModalType('proker');
+                }}
+                className="bg-[#315C45] text-white px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 hover:bg-[#417459] transition-all shadow-sm"
+              >
+                <Plus size={16} /> Tambah / Edit Proker
+              </button>
+            </div>
+
+            {/* Category Filter Pills */}
+            <div className="flex flex-wrap gap-2">
+              {['All', '🌱 Lingkungan', '📚 Pendidikan', '👥 Sosial', '💡 Pemberdayaan', '🕌 Keagamaan'].map(cat => (
+                <button
+                  key={cat}
+                  onClick={() => setProkerFilter(cat)}
+                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${
+                    prokerFilter === cat
+                      ? 'bg-[#315C45] text-white shadow-xs'
+                      : 'bg-white text-[#315C45] border border-[#BFE8C1] hover:bg-[#DFF3DC]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            {/* Proker Cards Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {data.prokers
+                .filter(p => prokerFilter === 'All' || p.category === prokerFilter)
+                .map(proker => (
+                  <div
+                    key={proker.id}
+                    className="bg-white rounded-3xl border border-[#BFE8C1]/60 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
+                  >
+                    <div>
+                      {/* Image Container */}
+                      <div className="relative aspect-16/10 overflow-hidden bg-[#DFF3DC]">
+                        <img
+                          src={proker.image}
+                          alt={proker.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <span className="absolute top-3 left-3 bg-[#FFF9F2]/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-[#315C45] shadow-xs">
+                          {proker.category}
+                        </span>
+
+                        <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
+                          <button
+                            onClick={() => {
+                              setEditingItem(proker);
+                              setModalType('proker');
+                            }}
+                            className="bg-white text-[#315C45] p-1.5 rounded-full shadow-md hover:bg-[#BFE8C1]"
+                            title="Edit Proker"
+                          >
+                            <Edit3 size={14} />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteItem('prokers', proker.id)}
+                            className="bg-white text-red-600 p-1.5 rounded-full shadow-md hover:bg-red-100"
+                            title="Hapus Proker"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Content */}
+                      <div className="p-6 space-y-3">
+                        <div className="flex justify-between items-center text-xs text-[#315C45]/70 font-medium">
+                          <span>{proker.date}</span>
+                          <span>Sasaran: {proker.target}</span>
+                        </div>
+                        <h3 className="font-extrabold text-xl text-[#315C45] leading-snug">
+                          {proker.name}
+                        </h3>
+                        <p className="text-xs text-[#315C45]/80 leading-relaxed">
+                          {proker.description}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Output Footer */}
+                    <div className="p-6 pt-0">
+                      <div className="bg-[#DFF3DC]/70 p-3.5 rounded-2xl border border-[#BFE8C1] space-y-1">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#315C45]">Hasil & Output:</span>
+                        <p className="text-xs font-medium text-[#315C45]">{proker.output}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 6. HALAMAN KEGIATAN MINGGUAN ==================== */}
+        {activeTab === 'mingguan' && (
+          <div className="space-y-10">
+            <div className="text-center max-w-2xl mx-auto space-y-3">
+              <span className="text-xs font-bold tracking-widest text-[#417459] uppercase bg-[#DFF3DC] px-3 py-1 rounded-full">
+                Digital Scrapbook Journal
+              </span>
+              <h2 className="text-3xl font-extrabold text-[#315C45]">
+                Our Weeks in Mekarjaya
+              </h2>
+              <p className="text-sm text-[#315C45]/80">
+                Catatan momen mingguan perjalanan mahasiswa KKN 224 selama 35 hari.
+              </p>
+            </div>
+
+            <div className="space-y-12">
+              {data.weeks.map((wk, idx) => (
+                <div
+                  key={idx}
+                  className="bg-white p-6 sm:p-10 rounded-3xl border border-[#BFE8C1]/60 shadow-sm relative overflow-hidden"
+                >
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    
+                    {/* Left Narrative */}
+                    <div className="lg:col-span-5 space-y-4">
+                      <div className="inline-block bg-[#F8C8D8] text-[#315C45] px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider">
+                        {wk.week}
+                      </div>
+                      <h3 className="text-2xl font-extrabold text-[#315C45]">
+                        {wk.title}
+                      </h3>
+                      <p className="text-xs font-semibold text-[#417459] flex items-center gap-1">
+                        <Calendar size={13} /> {wk.date}
+                      </p>
+                      <p className="text-xs sm:text-sm text-[#315C45]/85 leading-relaxed">
+                        {wk.summary}
+                      </p>
+                    </div>
+
+                    {/* Right Polaroid Photo Gallery */}
+                    <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {wk.images.map((imgUrl, i) => (
+                        <div
+                          key={i}
+                          onClick={() => setLightboxMedia({ type: 'image', url: imgUrl, title: `${wk.week} Photo` })}
+                          className="bg-[#FFF9F2] p-3 rounded-2xl border border-[#BFE8C1] shadow-sm hover:rotate-1 hover:scale-105 transition-all cursor-pointer group"
+                        >
+                          <div className="aspect-4/3 rounded-xl overflow-hidden bg-[#DFF3DC]">
+                            <img
+                              src={imgUrl}
+                              alt={wk.week}
+                              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 7. BERITA ACARA & DOKUMEN ==================== */}
+        {activeTab === 'berita-acara' && (
+          <div className="space-y-8">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[#BFE8C1]/60 pb-6">
+              <div>
+                <span className="text-xs font-bold tracking-widest text-[#417459] uppercase bg-[#DFF3DC] px-3 py-1 rounded-full">
+                  Dokumentasi Legal
+                </span>
+                <h2 className="text-3xl font-extrabold text-[#315C45] mt-2">
+                  Berita Acara & Dokumen Kegiatan
+                </h2>
+                <p className="text-xs sm:text-sm text-[#315C45]/80">
+                  Unduh berkas pertanggungjawaban, berita acara, dan modul KKN.
+                </p>
+              </div>
+
+              <button
+                onClick={() => {
+                  setEditingItem({ title: '', category: 'Berita Acara', date: '', url: '', description: '' });
+                  setModalType('doc');
+                }}
+                className="bg-[#315C45] text-white px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 hover:bg-[#417459] transition-all shadow-sm"
+              >
+                <Plus size={16} /> Upload Dokumen Link
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {data.docs.map(doc => (
+                <div
+                  key={doc.id}
+                  className="bg-white p-6 rounded-3xl border border-[#BFE8C1]/60 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4 relative group"
+                >
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-center">
+                      <span className="text-[10px] font-bold uppercase tracking-wider bg-[#DFF3DC] text-[#315C45] px-2.5 py-1 rounded-full">
+                        {doc.category}
+                      </span>
+                      <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button
+                          onClick={() => {
+                            setEditingItem(doc);
+                            setModalType('doc');
+                          }}
+                          className="text-[#315C45] p-1 hover:bg-[#DFF3DC] rounded"
+                        >
+                          <Edit3 size={14} />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteItem('docs', doc.id)}
+                          className="text-red-600 p-1 hover:bg-red-50 rounded"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </div>
+
+                    <h3 className="font-extrabold text-lg text-[#315C45]">
+                      {doc.title}
+                    </h3>
+                    <p className="text-xs text-[#315C45]/80 leading-relaxed">
+                      {doc.description}
+                    </p>
+                  </div>
+
+                  <div className="pt-4 border-t border-[#BFE8C1]/40 flex items-center justify-between text-xs">
+                    <span className="text-[#315C45]/60">{doc.date}</span>
+                    <a
+                      href={doc.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="bg-[#315C45] text-white px-4 py-2 rounded-xl font-bold flex items-center gap-1.5 hover:bg-[#417459] transition-colors"
+                    >
+                      <Download size={14} /> Lihat Dokumen
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 8. HALAMAN VIDEO GALLERY ==================== */}
+        {activeTab === 'video' && (
+          <div className="space-y-8">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[#BFE8C1]/60 pb-6">
+              <div>
+                <span className="text-xs font-bold tracking-widest text-[#417459] uppercase bg-[#DFF3DC] px-3 py-1 rounded-full">
+                  Captured In Motion
+                </span>
+                <h2 className="text-3xl font-extrabold text-[#315C45] mt-2">
+                  Galeri Video Dokumenter KKN
+                </h2>
+                <p className="text-xs sm:text-sm text-[#315C45]/80">
+                  Tonton rekaman visual perjalanan pengabdian dalam format cinematic.
+                </p>
+              </div>
+
+              <button
+                onClick={() => {
+                  setEditingItem({ title: '', category: 'Video Profil', youtubeUrl: '', thumbnail: '', description: '' });
+                  setModalType('video');
+                }}
+                className="bg-[#315C45] text-white px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 hover:bg-[#417459] transition-all shadow-sm"
+              >
+                <Plus size={16} /> Upload Video Link
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {data.videos.map(vid => (
+                <div
+                  key={vid.id}
+                  className="bg-white rounded-3xl border border-[#BFE8C1]/60 overflow-hidden shadow-sm hover:shadow-xl transition-all group"
+                >
+                  <div
+                    onClick={() => setLightboxMedia({ type: 'video', url: vid.youtubeUrl, title: vid.title })}
+                    className="relative aspect-16/9 bg-black cursor-pointer overflow-hidden"
+                  >
+                    <img
+                      src={vid.thumbnail}
+                      alt={vid.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90"
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/40 transition-colors">
+                      <div className="w-16 h-16 rounded-full bg-white/90 text-[#315C45] flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform">
+                        <Play size={28} className="translate-x-0.5 text-[#315C45]" />
+                      </div>
+                    </div>
+                    <span className="absolute top-3 left-3 bg-[#315C45] text-white px-3 py-1 rounded-full text-xs font-bold">
+                      {vid.category}
+                    </span>
+                  </div>
+
+                  <div className="p-6 space-y-2 relative">
+                    <div className="flex justify-between items-start">
+                      <h3 className="font-extrabold text-xl text-[#315C45]">
+                        {vid.title}
+                      </h3>
+                      <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button
+                          onClick={() => {
+                            setEditingItem(vid);
+                            setModalType('video');
+                          }}
+                          className="text-[#315C45] p-1 hover:bg-[#DFF3DC] rounded"
+                        >
+                          <Edit3 size={14} />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteItem('videos', vid.id)}
+                          className="text-red-600 p-1 hover:bg-red-50 rounded"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </div>
+                    <p className="text-xs text-[#315C45]/80 leading-relaxed">
+                      {vid.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 9. ARTIKEL & PROSIDING (NEWS & LINKS) ==================== */}
+        {activeTab === 'artikel' && (
+          <div className="space-y-8">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[#BFE8C1]/60 pb-6">
+              <div>
+                <span className="text-xs font-bold tracking-widest text-[#417459] uppercase bg-[#DFF3DC] px-3 py-1 rounded-full">
+                  Knowledge & Publication
+                </span>
+                <h2 className="text-3xl font-extrabold text-[#315C45] mt-2">
+                  Artikel, Berita & Link Prosiding
+                </h2>
+                <p className="text-xs sm:text-sm text-[#315C45]/80">
+                  Daftar publikasi berita media masssa dan jurnal hasil riset KKN 224.
+                </p>
+              </div>
+
+              <button
+                onClick={() => {
+                  setEditingItem({ title: '', author: '', category: 'Prosiding Jurnal', date: '', url: '', abstract: '', cover: '' });
+                  setModalType('article');
+                }}
+                className="bg-[#315C45] text-white px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 hover:bg-[#417459] transition-all shadow-sm"
+              >
+                <Plus size={16} /> Tambah Artikel / Link Berita
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {data.articles.map(art => (
+                <div
+                  key={art.id}
+                  className="bg-white rounded-3xl border border-[#BFE8C1]/60 overflow-hidden shadow-sm hover:shadow-lg transition-all flex flex-col justify-between group"
+                >
+                  <div className="p-6 sm:p-8 space-y-4">
+                    <div className="flex justify-between items-center text-xs">
+                      <span className="bg-[#FFD9C7] text-[#315C45] px-3 py-1 rounded-full font-bold">
+                        {art.category}
+                      </span>
+                      <span className="text-[#315C45]/60 font-medium">{art.date}</span>
+                    </div>
+
+                    <h3 className="font-extrabold text-xl text-[#315C45] leading-snug">
+                      {art.title}
+                    </h3>
+
+                    <p className="text-xs font-semibold text-[#417459]">
+                      Penulis: {art.author}
+                    </p>
+
+                    <p className="text-xs text-[#315C45]/80 leading-relaxed bg-[#FFF9F2] p-4 rounded-2xl border border-[#BFE8C1]/50 italic">
+                      “{art.abstract}”
+                    </p>
+                  </div>
+
+                  <div className="p-6 sm:p-8 pt-0 flex justify-between items-center">
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => {
+                          setEditingItem(art);
+                          setModalType('article');
+                        }}
+                        className="text-[#315C45] p-2 hover:bg-[#DFF3DC] rounded-xl text-xs flex items-center gap-1 font-bold"
+                      >
+                        <Edit3 size={14} /> Edit
+                      </button>
+                      <button
+                        onClick={() => handleDeleteItem('articles', art.id)}
+                        className="text-red-600 p-2 hover:bg-red-50 rounded-xl text-xs flex items-center gap-1 font-bold"
+                      >
+                        <Trash2 size={14} /> Hapus
+                      </button>
+                    </div>
+
+                    <a
+                      href={art.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="bg-[#315C45] text-white px-5 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 hover:bg-[#417459] transition-all"
+                    >
+                      Buka Tautan Artikel <ExternalLink size={14} />
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 10. DAILY LOGBOOK ==================== */}
+        {activeTab === 'logbook' && (
+          <div className="space-y-8">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[#BFE8C1]/60 pb-6">
+              <div>
+                <span className="text-xs font-bold tracking-widest text-[#417459] uppercase bg-[#DFF3DC] px-3 py-1 rounded-full">
+                  Daily Logbook
+                </span>
+                <h2 className="text-3xl font-extrabold text-[#315C45] mt-2">
+                  Catatan Harian Kegiatan
+                </h2>
+                <p className="text-xs sm:text-sm text-[#315C45]/80">
+                  Daftar riwayat agenda kerja harian anggota KKN di lokasi pengabdian.
+                </p>
+              </div>
+
+              <button
+                onClick={() => {
+                  setEditingItem({ date: new Date().toISOString().split('T')[0], dayName: 'Senin', activity: '', location: '', description: '', photo: '' });
+                  setModalType('logbook');
+                }}
+                className="bg-[#315C45] text-white px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 hover:bg-[#417459] transition-all shadow-sm"
+              >
+                <Plus size={16} /> Tambah Logbook
+              </button>
+            </div>
+
+            {/* Search Input Filter */}
+            <div className="relative max-w-md">
+              <Search size={18} className="absolute left-4 top-3.5 text-[#315C45]/50" />
+              <input
+                type="text"
+                placeholder="Cari kegiatan atau lokasi logbook..."
+                value={logbookSearch}
+                onChange={e => setLogbookSearch(e.target.value)}
+                className="w-full bg-white border border-[#BFE8C1] pl-11 pr-4 py-3 rounded-2xl text-xs text-[#315C45] focus:outline-none focus:ring-2 focus:ring-[#315C45]"
+              />
+            </div>
+
+            {/* Logbook Timeline Items */}
+            <div className="space-y-4">
+              {data.logbook
+                .filter(l => l.activity.toLowerCase().includes(logbookSearch.toLowerCase()) || l.location.toLowerCase().includes(logbookSearch.toLowerCase()))
+                .map(item => (
+                  <div
+                    key={item.id}
+                    className="bg-white p-6 rounded-3xl border border-[#BFE8C1]/60 shadow-sm hover:shadow-md transition-all flex flex-col md:flex-row gap-6 items-start md:items-center justify-between group"
+                  >
+                    <div className="flex gap-4 items-start">
+                      <div className="bg-[#DFF3DC] px-4 py-3 rounded-2xl text-center shrink-0 border border-[#BFE8C1]">
+                        <span className="text-xs font-bold text-[#417459] uppercase block">{item.dayName}</span>
+                        <span className="text-sm font-extrabold text-[#315C45]">{item.date}</span>
+                      </div>
+
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2 text-xs font-semibold text-[#417459]">
+                          <MapPin size={13} /> {item.location}
+                        </div>
+                        <h3 className="font-extrabold text-lg text-[#315C45]">
+                          {item.activity}
+                        </h3>
+                        <p className="text-xs text-[#315C45]/80 leading-relaxed max-w-3xl">
+                          {item.description}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-3 shrink-0 self-end md:self-center">
+                      {item.photo && (
+                        <button
+                          onClick={() => setLightboxMedia({ type: 'image', url: item.photo, title: item.activity })}
+                          className="text-xs font-bold text-[#315C45] bg-[#FFF9F2] px-3 py-1.5 rounded-xl border border-[#BFE8C1] hover:bg-[#DFF3DC]"
+                        >
+                          Foto
+                        </button>
+                      )}
+                      <button
+                        onClick={() => {
+                          setEditingItem(item);
+                          setModalType('logbook');
+                        }}
+                        className="text-[#315C45] p-2 hover:bg-[#DFF3DC] rounded-xl"
+                      >
+                        <Edit3 size={14} />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteItem('logbook', item.id)}
+                        className="text-red-600 p-2 hover:bg-red-50 rounded-xl"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 11. ABSENSI SECTION ==================== */}
+        {activeTab === 'absensi' && (
+          <div className="space-y-8">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[#BFE8C1]/60 pb-6">
+              <div>
+                <span className="text-xs font-bold tracking-widest text-[#417459] uppercase bg-[#DFF3DC] px-3 py-1 rounded-full">
+                  Attendance Tracker
+                </span>
+                <h2 className="text-3xl font-extrabold text-[#315C45] mt-2">
+                  Rekap Kehadiran Anggota
+                </h2>
+                <p className="text-xs sm:text-sm text-[#315C45]/80">
+                  Transparansi tingkat partisipasi kehadiran seluruh mahasiswa selama 35 hari KKN.
+                </p>
+              </div>
+
+              <button
+                onClick={() => {
+                  setEditingItem({ name: '', hadir: 35, izin: 0, sakit: 0, alpa: 0 });
+                  setModalType('attendance');
+                }}
+                className="bg-[#315C45] text-white px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 hover:bg-[#417459] transition-all shadow-sm"
+              >
+                <Plus size={16} /> Tambah / Edit Absensi
+              </button>
+            </div>
+
+            {/* Attendance Table */}
+            <div className="bg-white rounded-3xl border border-[#BFE8C1]/60 overflow-hidden shadow-sm">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr className="bg-[#DFF3DC] text-[#315C45] font-extrabold border-b border-[#BFE8C1]">
+                      <th className="py-4 px-6">Nama Anggota</th>
+                      <th className="py-4 px-4 text-center">Hadir (Hari)</th>
+                      <th className="py-4 px-4 text-center">Izin</th>
+                      <th className="py-4 px-4 text-center">Sakit</th>
+                      <th className="py-4 px-4 text-center">Alpa</th>
+                      <th className="py-4 px-6">Persentase Kehadiran</th>
+                      <th className="py-4 px-4 text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#BFE8C1]/40 text-[#315C45]">
+                    {data.attendance.map(att => {
+                      const percentage = Math.round((att.hadir / 35) * 100);
+                      return (
+                        <tr key={att.id} className="hover:bg-[#FFF9F2] transition-colors">
+                          <td className="py-4 px-6 font-bold">{att.name}</td>
+                          <td className="py-4 px-4 text-center font-semibold text-green-700">{att.hadir}</td>
+                          <td className="py-4 px-4 text-center text-amber-600">{att.izin}</td>
+                          <td className="py-4 px-4 text-center text-blue-600">{att.sakit}</td>
+                          <td className="py-4 px-4 text-center text-red-600">{att.alpa}</td>
+                          <td className="py-4 px-6">
+                            <div className="flex items-center gap-3">
+                              <div className="w-full bg-gray-100 rounded-full h-2.5 overflow-hidden">
+                                <div
+                                  className="bg-[#315C45] h-2.5 rounded-full transition-all duration-500"
+                                  style={{ width: `${percentage}%` }}
+                                />
+                              </div>
+                              <span className="font-bold text-xs">{percentage}%</span>
+                            </div>
+                          </td>
+                          <td className="py-4 px-4 text-center">
+                            <div className="flex justify-center gap-1">
+                              <button
+                                onClick={() => {
+                                  setEditingItem(att);
+                                  setModalType('attendance');
+                                }}
+                                className="text-[#315C45] p-1.5 hover:bg-[#DFF3DC] rounded-lg"
+                              >
+                                <Edit3 size={14} />
+                              </button>
+                              <button
+                                onClick={() => handleDeleteItem('attendance', att.id)}
+                                className="text-red-600 p-1.5 hover:bg-red-50 rounded-lg"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ==================== 12. PHOTO GALLERY (EDITORIAL MASONRY) ==================== */}
+        {activeTab === 'galeri' && (
+          <div className="space-y-8">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[#BFE8C1]/60 pb-6">
+              <div>
+                <span className="text-xs font-bold tracking-widest text-[#417459] uppercase bg-[#DFF3DC] px-3 py-1 rounded-full">
+                  Little Moments, Big Memories
+                </span>
+                <h2 className="text-3xl font-extrabold text-[#315C45] mt-2">
+                  Galeri Foto Pengabdian
+                </h2>
+                <p className="text-xs sm:text-sm text-[#315C45]/80">
+                  Unggah atau edit dokumentasi foto kenangan KKN 224 di Desa Mekarjaya.
+                </p>
+              </div>
+
+              <button
+                onClick={() => {
+                  setEditingItem({ title: '', category: 'People', imageUrl: '', caption: '' });
+                  setModalType('gallery');
+                }}
+                className="bg-[#315C45] text-white px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 hover:bg-[#417459] transition-all shadow-sm"
+              >
+                <Upload size={16} /> Upload Foto Baru
+              </button>
+            </div>
+
+            {/* Gallery Category Filter */}
+            <div className="flex flex-wrap gap-2">
+              {['All', 'People', 'Community', 'Environment', 'Education', 'Programs', 'Behind The Scenes'].map(cat => (
+                <button
+                  key={cat}
+                  onClick={() => setGalleryFilter(cat)}
+                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${
+                    galleryFilter === cat
+                      ? 'bg-[#315C45] text-white shadow-xs'
+                      : 'bg-white text-[#315C45] border border-[#BFE8C1] hover:bg-[#DFF3DC]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            {/* Photo Cards Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {data.gallery
+                .filter(g => galleryFilter === 'All' || g.category === galleryFilter)
+                .map(item => (
+                  <div
+                    key={item.id}
+                    className="bg-white rounded-3xl border border-[#BFE8C1]/60 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group flex flex-col justify-between"
+                  >
+                    <div
+                      onClick={() => setLightboxMedia({ type: 'image', url: item.imageUrl, title: item.title })}
+                      className="relative aspect-4/3 bg-[#DFF3DC] overflow-hidden cursor-pointer"
+                    >
+                      <img
+                        src={item.imageUrl}
+                        alt={item.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <span className="absolute top-3 left-3 bg-[#FFF9F2]/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-[#315C45]">
+                        {item.category}
+                      </span>
+                    </div>
+
+                    <div className="p-5 space-y-2 relative">
+                      <div className="flex justify-between items-start">
+                        <h3 className="font-extrabold text-base text-[#315C45]">
+                          {item.title}
+                        </h3>
+                        <div className="flex gap-1">
+                          <button
+                            onClick={() => {
+                              setEditingItem(item);
+                              setModalType('gallery');
+                            }}
+                            className="text-[#315C45] p-1 hover:bg-[#DFF3DC] rounded"
+                            title="Edit Foto"
+                          >
+                            <Edit3 size={14} />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteItem('gallery', item.id)}
+                            className="text-red-600 p-1 hover:bg-red-50 rounded"
+                            title="Hapus Foto"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </div>
+                      <p className="text-xs text-[#315C45]/80 italic">
+                        “{item.caption}”
+                      </p>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </div>
+        )}
+
+      </main>
+
+      {/* ==================== UNIVERSAL EDIT / UPLOAD MODALS ==================== */}
+      {}
+      {modalType && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 border border-[#BFE8C1] shadow-2xl relative my-8">
+            <div className="flex justify-between items-center border-b border-[#BFE8C1]/60 pb-4">
+              <h3 className="font-extrabold text-xl text-[#315C45] capitalize">
+                {editingItem?.id ? 'Edit' : 'Tambah'} {modalType}
+              </h3>
+              <button
+                onClick={() => {
+                  setModalType(null);
+                  setEditingItem(null);
+                }}
+                className="p-1.5 rounded-full hover:bg-gray-100 text-[#315C45]"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSaveItem(modalType === 'member' ? 'members' : modalType === 'cycle' ? 'cycles' : modalType === 'proker' ? 'prokers' : modalType === 'article' ? 'articles' : modalType === 'video' ? 'videos' : modalType === 'logbook' ? 'logbook' : modalType === 'attendance' ? 'attendance' : modalType === 'gallery' ? 'gallery' : modalType === 'doc' ? 'docs' : 'hero', editingItem);
+              }}
+              className="space-y-4"
+            >
+              {/* HERO FORM FIELDS */}
+              {modalType === 'hero' && (
+                <>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Nama Kelompok</label>
+                    <input
+                      type="text"
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.groupName || ''}
+                      onChange={e => setEditingItem({ ...editingItem, groupName: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Tagline</label>
+                    <input
+                      type="text"
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.tagline || ''}
+                      onChange={e => setEditingItem({ ...editingItem, tagline: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">URL Gambar Hero Utama</label>
+                    <input
+                      type="text"
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.bannerImage || ''}
+                      onChange={e => setEditingItem({ ...editingItem, bannerImage: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Deskripsi Singkat</label>
+                    <textarea
+                      rows={3}
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.description || ''}
+                      onChange={e => setEditingItem({ ...editingItem, description: e.target.value })}
+                    />
+                  </div>
+                </>
+              )}
+
+              {/* MEMBER FORM FIELDS */}
+              {modalType === 'member' && (
+                <>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Nama Lengkap</label>
+                    <input
+                      type="text"
+                      required
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.name || ''}
+                      onChange={e => setEditingItem({ ...editingItem, name: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Posisi (Contoh: Ketua, Sekretaris)</label>
+                    <input
+                      type="text"
+                      required
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.role || ''}
+                      onChange={e => setEditingItem({ ...editingItem, role: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Divisi</label>
+                    <input
+                      type="text"
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.division || ''}
+                      onChange={e => setEditingItem({ ...editingItem, division: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">URL Foto Anggota</label>
+                    <input
+                      type="text"
+                      placeholder="https://..."
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.photo || ''}
+                      onChange={e => setEditingItem({ ...editingItem, photo: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Bio Singkat</label>
+                    <textarea
+                      rows={2}
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.bio || ''}
+                      onChange={e => setEditingItem({ ...editingItem, bio: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Quote Kesan Pesan</label>
+                    <input
+                      type="text"
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.quote || ''}
+                      onChange={e => setEditingItem({ ...editingItem, quote: e.target.value })}
+                    />
+                  </div>
+                </>
+              )}
+
+              {/* PROKER FORM FIELDS */}
+              {modalType === 'proker' && (
+                <>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Nama Program Kerja</label>
+                    <input
+                      type="text"
+                      required
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.name || ''}
+                      onChange={e => setEditingItem({ ...editingItem, name: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Kategori Badge</label>
+                    <select
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.category || '🌱 Lingkungan'}
+                      onChange={e => setEditingItem({ ...editingItem, category: e.target.value })}
+                    >
+                      <option value="🌱 Lingkungan">🌱 Lingkungan</option>
+                      <option value="📚 Pendidikan">📚 Pendidikan</option>
+                      <option value="👥 Sosial">👥 Sosial</option>
+                      <option value="💡 Pemberdayaan">💡 Pemberdayaan</option>
+                      <option value="🕌 Keagamaan">🕌 Keagamaan</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">URL Gambar Cover</label>
+                    <input
+                      type="text"
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.image || ''}
+                      onChange={e => setEditingItem({ ...editingItem, image: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Sasaran & Tanggal</label>
+                    <div className="grid grid-cols-2 gap-2 mt-1">
+                      <input
+                        type="text"
+                        placeholder="Sasaran Warga"
+                        className="border border-[#BFE8C1] p-2.5 rounded-xl text-xs"
+                        value={editingItem.target || ''}
+                        onChange={e => setEditingItem({ ...editingItem, target: e.target.value })}
+                      />
+                      <input
+                        type="text"
+                        placeholder="Tanggal Kegiatan"
+                        className="border border-[#BFE8C1] p-2.5 rounded-xl text-xs"
+                        value={editingItem.date || ''}
+                        onChange={e => setEditingItem({ ...editingItem, date: e.target.value })}
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Deskripsi Proker</label>
+                    <textarea
+                      rows={2}
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.description || ''}
+                      onChange={e => setEditingItem({ ...editingItem, description: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Hasil & Output Utama</label>
+                    <input
+                      type="text"
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.output || ''}
+                      onChange={e => setEditingItem({ ...editingItem, output: e.target.value })}
+                    />
+                  </div>
+                </>
+              )}
+
+              {/* ARTICLE / NEWS FORM FIELDS */}
+              {modalType === 'article' && (
+                <>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Judul Artikel / Berita</label>
+                    <input
+                      type="text"
+                      required
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.title || ''}
+                      onChange={e => setEditingItem({ ...editingItem, title: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">URL / Tautan Berita Media</label>
+                    <input
+                      type="url"
+                      required
+                      placeholder="https://..."
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.url || ''}
+                      onChange={e => setEditingItem({ ...editingItem, url: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Penulis / Media Redaksi</label>
+                    <input
+                      type="text"
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.author || ''}
+                      onChange={e => setEditingItem({ ...editingItem, author: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Abstrak / Ringkasan Isi</label>
+                    <textarea
+                      rows={3}
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.abstract || ''}
+                      onChange={e => setEditingItem({ ...editingItem, abstract: e.target.value })}
+                    />
+                  </div>
+                </>
+              )}
+
+              {/* VIDEO FORM FIELDS */}
+              {modalType === 'video' && (
+                <>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Judul Video</label>
+                    <input
+                      type="text"
+                      required
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.title || ''}
+                      onChange={e => setEditingItem({ ...editingItem, title: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">URL Youtube Embed / Link Video</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="https://www.youtube.com/embed/..."
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.youtubeUrl || ''}
+                      onChange={e => setEditingItem({ ...editingItem, youtubeUrl: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">URL Gambar Thumbnail</label>
+                    <input
+                      type="text"
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.thumbnail || ''}
+                      onChange={e => setEditingItem({ ...editingItem, thumbnail: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Keterangan Video</label>
+                    <textarea
+                      rows={2}
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.description || ''}
+                      onChange={e => setEditingItem({ ...editingItem, description: e.target.value })}
+                    />
+                  </div>
+                </>
+              )}
+
+              {/* GALLERY UPLOAD FIELD */}
+              {modalType === 'gallery' && (
+                <>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Judul Momen / Foto</label>
+                    <input
+                      type="text"
+                      required
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.title || ''}
+                      onChange={e => setEditingItem({ ...editingItem, title: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Kategori Momen</label>
+                    <select
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.category || 'People'}
+                      onChange={e => setEditingItem({ ...editingItem, category: e.target.value })}
+                    >
+                      <option value="People">People</option>
+                      <option value="Community">Community</option>
+                      <option value="Environment">Environment</option>
+                      <option value="Education">Education</option>
+                      <option value="Programs">Programs</option>
+                      <option value="Behind The Scenes">Behind The Scenes</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">URL Link Foto Gambar</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="https://..."
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.imageUrl || ''}
+                      onChange={e => setEditingItem({ ...editingItem, imageUrl: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Caption Dokumentasi</label>
+                    <input
+                      type="text"
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.caption || ''}
+                      onChange={e => setEditingItem({ ...editingItem, caption: e.target.value })}
+                    />
+                  </div>
+                </>
+              )}
+
+              {/* LOGBOOK FORM FIELDS */}
+              {modalType === 'logbook' && (
+                <>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="text-xs font-bold text-[#315C45]">Tanggal</label>
+                      <input
+                        type="date"
+                        required
+                        className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                        value={editingItem.date || ''}
+                        onChange={e => setEditingItem({ ...editingItem, date: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-[#315C45]">Hari</label>
+                      <input
+                        type="text"
+                        placeholder="Senin"
+                        className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                        value={editingItem.dayName || ''}
+                        onChange={e => setEditingItem({ ...editingItem, dayName: e.target.value })}
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Judul Kegiatan</label>
+                    <input
+                      type="text"
+                      required
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.activity || ''}
+                      onChange={e => setEditingItem({ ...editingItem, activity: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Lokasi Spasial</label>
+                    <input
+                      type="text"
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.location || ''}
+                      onChange={e => setEditingItem({ ...editingItem, location: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Deskripsi Logbook</label>
+                    <textarea
+                      rows={3}
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.description || ''}
+                      onChange={e => setEditingItem({ ...editingItem, description: e.target.value })}
+                    />
+                  </div>
+                </>
+              )}
+
+              {/* ATTENDANCE FORM FIELDS */}
+              {modalType === 'attendance' && (
+                <>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Nama Anggota</label>
+                    <input
+                      type="text"
+                      required
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.name || ''}
+                      onChange={e => setEditingItem({ ...editingItem, name: e.target.value })}
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 gap-2">
+                    <div>
+                      <label className="text-[10px] font-bold text-[#315C45]">Hadir</label>
+                      <input
+                        type="number"
+                        className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                        value={editingItem.hadir || 0}
+                        onChange={e => setEditingItem({ ...editingItem, hadir: Number(e.target.value) })}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-bold text-[#315C45]">Izin</label>
+                      <input
+                        type="number"
+                        className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                        value={editingItem.izin || 0}
+                        onChange={e => setEditingItem({ ...editingItem, izin: Number(e.target.value) })}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-bold text-[#315C45]">Sakit</label>
+                      <input
+                        type="number"
+                        className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                        value={editingItem.sakit || 0}
+                        onChange={e => setEditingItem({ ...editingItem, sakit: Number(e.target.value) })}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-bold text-[#315C45]">Alpa</label>
+                      <input
+                        type="number"
+                        className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                        value={editingItem.alpa || 0}
+                        onChange={e => setEditingItem({ ...editingItem, alpa: Number(e.target.value) })}
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* DOCS FORM FIELDS */}
+              {modalType === 'doc' && (
+                <>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Judul Dokumen</label>
+                    <input
+                      type="text"
+                      required
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.title || ''}
+                      onChange={e => setEditingItem({ ...editingItem, title: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">URL File Dokumen</label>
+                    <input
+                      type="url"
+                      required
+                      placeholder="https://..."
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.url || ''}
+                      onChange={e => setEditingItem({ ...editingItem, url: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-[#315C45]">Deskripsi Singkat</label>
+                    <textarea
+                      rows={2}
+                      className="w-full border border-[#BFE8C1] p-2.5 rounded-xl text-xs mt-1"
+                      value={editingItem.description || ''}
+                      onChange={e => setEditingItem({ ...editingItem, description: e.target.value })}
+                    />
+                  </div>
+                </>
+              )}
+
+              <div className="pt-4 flex justify-end gap-2 border-t border-[#BFE8C1]/60">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setModalType(null);
+                    setEditingItem(null);
+                  }}
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-[#315C45] hover:bg-gray-100"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  className="bg-[#315C45] text-white px-5 py-2 rounded-xl text-xs font-bold hover:bg-[#417459] transition-colors shadow-sm"
+                >
+                  Simpan Perubahan
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ==================== LIGHTBOX PREVIEW MODAL ==================== */}
+      {}
+      {lightboxMedia && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="relative max-w-4xl w-full bg-black rounded-3xl overflow-hidden shadow-2xl">
+            <button
+              onClick={() => setLightboxMedia(null)}
+              className="absolute top-4 right-4 z-10 bg-white/20 hover:bg-white text-white hover:text-black p-2 rounded-full transition-colors"
+            >
+              <X size={20} />
+            </button>
+
+            {lightboxMedia.type === 'image' ? (
+              <img
+                src={lightboxMedia.url}
+                alt={lightboxMedia.title}
+                className="w-full max-h-[80vh] object-contain mx-auto"
+              />
+            ) : (
+              <div className="aspect-16/9 w-full">
+                <iframe
+                  src={lightboxMedia.url}
+                  title={lightboxMedia.title}
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+            )}
+            
+            <div className="p-4 bg-[#315C45] text-white text-xs font-bold text-center">
+              {lightboxMedia.title}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==================== FOOTER SECTION ==================== */}
+      {}
+      <footer className="bg-[#315C45] text-white mt-20 border-t-4 border-[#BFE8C1]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+          
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+            
+            <div className="md:col-span-6 space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-[#BFE8C1] text-[#315C45] flex items-center justify-center font-extrabold text-base">
+                  224
+                </div>
+                <h3 className="font-extrabold text-xl tracking-tight">
+                  KKN 224 JAYANTARA
+                </h3>
+              </div>
+              <p className="text-sm font-serif italic text-[#DFF3DC]">
+                “Setiap langkah meninggalkan cerita, setiap pengabdian meninggalkan makna.”
+              </p>
+              <p className="text-xs text-[#BFE8C1]/80 max-w-md leading-relaxed">
+                Portal digital arsip laporan akhir KKN berbasis partisipatif interaktif. Desa Mekarjaya, Kecamatan Sukaluyu, Kabupaten Cianjur, Jawa Barat (2026).
+              </p>
+            </div>
+
+            <div className="md:col-span-3 space-y-2 text-xs">
+              <h4 className="font-bold text-[#BFE8C1] uppercase tracking-wider">Navigasi Utama</h4>
+              <ul className="space-y-1.5 text-white/80">
+                <li><button onClick={() => setActiveTab('beranda')} className="hover:text-white">Beranda & Overview</button></li>
+                <li><button onClick={() => setActiveTab('anggota')} className="hover:text-white">Tim Pengabdi 224</button></li>
+                <li><button onClick={() => setActiveTab('siklus')} className="hover:text-white">Tahapan SISDAMAS</button></li>
+                <li><button onClick={() => setActiveTab('proker')} className="hover:text-white">Program Kerja Lingkungan</button></li>
+                <li><button onClick={() => setActiveTab('galeri')} className="hover:text-white">Galeri Foto Scrapbook</button></li>
+              </ul>
+            </div>
+
+            <div className="md:col-span-3 space-y-2 text-xs">
+              <h4 className="font-bold text-[#BFE8C1] uppercase tracking-wider">Lokasi Posko</h4>
+              <p className="text-white/80">
+                Posko Utama KKN 224<br />
+                Desa Mekarjaya, Kec. Sukaluyu<br />
+                Kabupaten Cianjur 43284
+              </p>
+              <div className="pt-2">
+                <span className="inline-block bg-[#417459] px-3 py-1 rounded-full text-[10px] font-bold text-[#DFF3DC]">
+                  UIN Sunan Gunung Djati Bandung
+                </span>
+              </div>
+            </div>
+
+          </div>
+
+          <div className="border-t border-[#417459] pt-6 flex flex-col sm:flex-row justify-between items-center text-[11px] text-[#BFE8C1]/70 gap-2">
+            <div>
+              © 2026 KKN 224 JAYANTARA. All rights reserved. Built for Gen Z Digital Portfolio.
+            </div>
+            <div className="flex items-center gap-1 text-[#DFF3DC]">
+              <span>Dibuat dengan semangat Ekotheologi</span>
+              <Heart size={12} className="text-[#F8C8D8] fill-[#F8C8D8]" />
+            </div>
+          </div>
+
+        </div>
+      </footer>
+
+    </div>
+  );
+}
